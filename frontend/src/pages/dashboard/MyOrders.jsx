@@ -13,7 +13,7 @@ const MyOrders = () => {
     const fetchOrders = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await axios.get('http://localhost:5000/api/orders/my-orders', {
+            const res = await axios.get('/api/orders/my-orders', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setOrders(res.data.orders);
@@ -28,7 +28,7 @@ const MyOrders = () => {
         if (!window.confirm(`Mark this order as ${newStatus}?`)) return;
         try {
             const token = localStorage.getItem('token');
-            await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status: newStatus }, {
+            await axios.put(`/api/orders/${orderId}/status`, { status: newStatus }, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             fetchOrders(); // Refresh

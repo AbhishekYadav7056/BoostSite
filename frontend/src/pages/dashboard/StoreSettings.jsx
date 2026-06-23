@@ -49,7 +49,7 @@ const StoreSettings = ({ businessData, setBusinessData }) => {
             }
 
             const token = localStorage.getItem('token');
-            const res = await axios.put(`http://localhost:5000/api/business/${businessData._id}/store-settings`, formData, {
+            const res = await axios.put(`/api/business/${businessData._id}/store-settings`, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'multipart/form-data'

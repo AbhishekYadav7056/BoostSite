@@ -42,10 +42,10 @@ export default function AdminDashboard() {
                 const config = { headers: { Authorization: `Bearer ${token}` } };
                 
                 const [statsRes, usersRes, paymentsRes, settingsRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/admin/stats', config),
-                    axios.get('http://localhost:5000/api/admin/users', config),
-                    axios.get('http://localhost:5000/api/payments/admin/all', config),
-                    axios.get('http://localhost:5000/api/admin/settings', config)
+                    axios.get('/api/admin/stats', config),
+                    axios.get('/api/admin/users', config),
+                    axios.get('/api/payments/admin/all', config),
+                    axios.get('/api/admin/settings', config)
                 ]);
 
                 setStats(statsRes.data.stats);
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
         setSetupLoading(true);
         try {
             const token = localStorage.getItem("token");
-            await axios.post('http://localhost:5000/api/admin/business', {
+            await axios.post('/api/admin/business', {
                 userId: setupUser._id,
                 businessName: setupForm.businessName,
                 category: setupForm.category,
@@ -89,7 +89,7 @@ export default function AdminDashboard() {
             
             // Refresh users list
             const config = { headers: { Authorization: `Bearer ${token}` } };
-            const usersRes = await axios.get('http://localhost:5000/api/admin/users', config);
+            const usersRes = await axios.get('/api/admin/users', config);
             setUsers(usersRes.data);
             
             setSetupModalOpen(false);
@@ -106,7 +106,7 @@ export default function AdminDashboard() {
     const handleToggleLive = async (businessId) => {
         try {
             const token = localStorage.getItem("token");
-            await axios.put(`http://localhost:5000/api/admin/business/toggle-live/${businessId}`, {}, {
+            await axios.put(`/api/admin/business/toggle-live/${businessId}`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             // Update local users state
@@ -589,8 +589,8 @@ export default function AdminDashboard() {
                                                                  onClick={async () => {
                                                                      if(window.confirm('Approve this payment?')) {
                                                                          const token = localStorage.getItem('token');
-                                                                         await axios.put(`http://localhost:5000/api/payments/admin/approve/${payment._id}`, {}, { headers: { Authorization: `Bearer ${token}` }});
-                                                                         const res = await axios.get('http://localhost:5000/api/payments/admin/all', { headers: { Authorization: `Bearer ${token}` }});
+                                                                         await axios.put(`/api/payments/admin/approve/${payment._id}`, {}, { headers: { Authorization: `Bearer ${token}` }});
+                                                                         const res = await axios.get('/api/payments/admin/all', { headers: { Authorization: `Bearer ${token}` }});
                                                                          setPayments(res.data.payments);
                                                                      }
                                                                  }}
@@ -603,8 +603,8 @@ export default function AdminDashboard() {
                                                                      const reason = window.prompt('Reason for rejection?');
                                                                      if(reason !== null) {
                                                                          const token = localStorage.getItem('token');
-                                                                         await axios.put(`http://localhost:5000/api/payments/admin/reject/${payment._id}`, { rejectionReason: reason }, { headers: { Authorization: `Bearer ${token}` }});
-                                                                         const res = await axios.get('http://localhost:5000/api/payments/admin/all', { headers: { Authorization: `Bearer ${token}` }});
+                                                                         await axios.put(`/api/payments/admin/reject/${payment._id}`, { rejectionReason: reason }, { headers: { Authorization: `Bearer ${token}` }});
+                                                                         const res = await axios.get('/api/payments/admin/all', { headers: { Authorization: `Bearer ${token}` }});
                                                                          setPayments(res.data.payments);
                                                                      }
                                                                  }}
@@ -657,7 +657,7 @@ export default function AdminDashboard() {
                                     });
                                     if (qrFile) formData.append('qrCodeImage', qrFile);
 
-                                    await axios.put('http://localhost:5000/api/admin/settings', formData, {
+                                    await axios.put('/api/admin/settings', formData, {
                                         headers: { 
                                             Authorization: `Bearer ${token}`,
                                             'Content-Type': 'multipart/form-data'

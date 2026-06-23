@@ -10,7 +10,7 @@ const Payment = ({ selectedPlan, businessData, onBack }) => {
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const response = await axios.get('http://localhost:5000/api/admin/settings/public');
+                const response = await axios.get('/api/admin/settings/public');
                 setAdminSettings(response.data);
             } catch (error) {
                 console.error('Failed to fetch payment settings', error);
@@ -42,7 +42,7 @@ const Payment = ({ selectedPlan, businessData, onBack }) => {
         try {
             const token = localStorage.getItem('token');
             // 1. Create Order
-            const orderRes = await axios.post("http://localhost:5000/api/payments/create-order", {
+            const orderRes = await axios.post("/api/payments/create-order", {
                 amount: selectedPlan.price,
                 planName: selectedPlan.name,
                 domainId: businessData._id,
@@ -70,7 +70,7 @@ const Payment = ({ selectedPlan, businessData, onBack }) => {
                 order_id: order.id,
                 handler: async function (response) {
                     try {
-                        const verifyRes = await axios.post("http://localhost:5000/api/payments/verify-payment", {
+                        const verifyRes = await axios.post("/api/payments/verify-payment", {
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature,

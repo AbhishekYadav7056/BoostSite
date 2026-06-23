@@ -27,7 +27,7 @@ const EditGallery = ({ businessData, refreshData }) => {
         setUploading(true);
         try {
             const token = localStorage.getItem("token");
-            await axios.post('http://localhost:5000/api/business/gallery', {
+            await axios.post('/api/business/gallery', {
                 url: base64Image,
                 title: title || 'Gallery Image'
             }, {
@@ -50,7 +50,7 @@ const EditGallery = ({ businessData, refreshData }) => {
         
         try {
             const token = localStorage.getItem("token");
-            await axios.delete(`http://localhost:5000/api/business/gallery/${imageId}`, {
+            await axios.delete(`/api/business/gallery/${imageId}`, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });

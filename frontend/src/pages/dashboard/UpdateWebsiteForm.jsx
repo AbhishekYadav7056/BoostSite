@@ -141,7 +141,7 @@ const UpdateWebsiteForm = ({ closeModal, existingData, refreshData, onSuccess })
             console.log('Sending payload, image size:', updateImage ? (updateImage.length / 1024 / 1024).toFixed(2) + ' MB' : 'No image');
 
             const token = localStorage.getItem("token");
-            const response = await axios.post('http://localhost:5000/api/business/update', payload, {
+            const response = await axios.post('/api/business/update', payload, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 },

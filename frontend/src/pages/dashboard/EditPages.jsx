@@ -50,13 +50,13 @@ const EditPages = ({ businessData, refreshData }) => {
             const token = localStorage.getItem("token");
             if (currentForm._id) {
                 // Update
-                await axios.put(`http://localhost:5000/api/business/pages/${currentForm._id}`, currentForm, {
+                await axios.put(`/api/business/pages/${currentForm._id}`, currentForm, {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });
             } else {
                 // Create
-                await axios.post('http://localhost:5000/api/business/pages', currentForm, {
+                await axios.post('/api/business/pages', currentForm, {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });
@@ -73,7 +73,7 @@ const EditPages = ({ businessData, refreshData }) => {
         if (!window.confirm("Are you sure you want to delete this page?")) return;
         try {
             const token = localStorage.getItem("token");
-            await axios.delete(`http://localhost:5000/api/business/pages/${pageId}`, {
+            await axios.delete(`/api/business/pages/${pageId}`, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
@@ -87,7 +87,7 @@ const EditPages = ({ businessData, refreshData }) => {
     const toggleStatus = async (page) => {
         try {
             const token = localStorage.getItem("token");
-            await axios.put(`http://localhost:5000/api/business/pages/${page._id}`, { isActive: !page.isActive }, {
+            await axios.put(`/api/business/pages/${page._id}`, { isActive: !page.isActive }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });

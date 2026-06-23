@@ -80,7 +80,7 @@ export default function Setup() {
       const fullDomain = `${domainSlug}.boostsite.com`;
 
       await axios.put(
-        "http://localhost:5000/api/users/complete-onboarding",
+        "/api/users/complete-onboarding",
         {
           businessName,
           category: selected.id,

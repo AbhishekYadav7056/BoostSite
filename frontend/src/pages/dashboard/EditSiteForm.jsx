@@ -109,7 +109,7 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
             };
 
             const token = localStorage.getItem("token");
-            await axios.post('http://localhost:5000/api/business/update', payload, {
+            await axios.post('/api/business/update', payload, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });

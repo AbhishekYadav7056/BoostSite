@@ -18,7 +18,7 @@ const UpdatesList = ({ businessData, refreshData }) => {
             const token = localStorage.getItem("token");
             const keywordsArray = editKeywords.split(',').map(k => k.trim()).filter(k => k);
             
-            await axios.put(`http://localhost:5000/api/business/update/${id}`, { seoKeywords: keywordsArray }, {
+            await axios.put(`/api/business/update/${id}`, { seoKeywords: keywordsArray }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });

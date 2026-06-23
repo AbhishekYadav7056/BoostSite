@@ -52,7 +52,7 @@ const SiteView = () => {
     e.preventDefault();
     setInquiryStatus({ loading: true, success: false, error: null });
     try {
-      await axios.post(`http://localhost:5000/api/business/site/${domainName}/inquiry`, inquiryForm);
+      await axios.post(`/api/business/site/${domainName}/inquiry`, inquiryForm);
       setInquiryStatus({ loading: false, success: true, error: null });
       setInquiryForm({ name: '', email: '', phone: '', message: '' });
       setTimeout(() => setInquiryStatus(prev => ({ ...prev, success: false })), 5000);
@@ -82,7 +82,7 @@ const SiteView = () => {
         formData.append("items", JSON.stringify(cartItems));
         formData.append("paymentProofImage", paymentProof);
 
-        const res = await axios.post(`http://localhost:5000/api/orders/site/${domainName}/submit`, formData, {
+        const res = await axios.post(`/api/orders/site/${domainName}/submit`, formData, {
             headers: { "Content-Type": "multipart/form-data" }
         });
 
@@ -106,7 +106,7 @@ const SiteView = () => {
         const token = localStorage.getItem("token");
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const response = await axios.get(
-          `http://localhost:5000/api/business/site/${domainName}`,
+          `/api/business/site/${domainName}`,
           { headers }
         );
         setSiteData(response.data);

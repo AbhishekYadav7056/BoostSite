@@ -42,7 +42,7 @@ const Dashboard = () => {
                 }
 
                 const token = localStorage.getItem("token");
-                const response = await axios.get('http://localhost:5000/api/business/my-business', {
+                const response = await axios.get('/api/business/my-business', {
                     headers: {
                         Authorization: `Bearer ${token}`
                     },
@@ -65,7 +65,7 @@ const Dashboard = () => {
                 try {
                     const token = localStorage.getItem("token");
                     if (!token) return;
-                    const response = await axios.get('http://localhost:5000/api/business/my-business', {
+                    const response = await axios.get('/api/business/my-business', {
                         headers: { Authorization: `Bearer ${token}` },
                         withCredentials: true
                     });
@@ -90,12 +90,12 @@ const Dashboard = () => {
             const token = localStorage.getItem("token");
             const keywordsArray = editKeywords.split(',').map(k => k.trim()).filter(k => k);
             
-            await axios.put(`http://localhost:5000/api/business/update/${id}`, { seoKeywords: keywordsArray }, {
+            await axios.put(`/api/business/update/${id}`, { seoKeywords: keywordsArray }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
             
-            const response = await axios.get('http://localhost:5000/api/business/my-business', {
+            const response = await axios.get('/api/business/my-business', {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
@@ -610,7 +610,7 @@ const Dashboard = () => {
                                                         if(window.confirm('Are you sure you want to delete this update and its generated SEO?')) {
                                                             try {
                                                                 const token = localStorage.getItem('token');
-                                                                await axios.delete(`http://localhost:5000/api/business/update/${update._id}`, {
+                                                                await axios.delete(`/api/business/update/${update._id}`, {
                                                                     headers: { Authorization: `Bearer ${token}` }
                                                                 });
                                                                 setBusinessData(prev => ({
@@ -754,7 +754,7 @@ const Dashboard = () => {
                             businessData={businessData} 
                             refreshData={async () => {
                                 const token = localStorage.getItem("token");
-                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                const response = await axios.get('/api/business/my-business', { 
                                     headers: { Authorization: `Bearer ${token}` },
                                     withCredentials: true 
                                 });
@@ -768,7 +768,7 @@ const Dashboard = () => {
                             businessData={businessData}
                             refreshData={async () => {
                                 const token = localStorage.getItem("token");
-                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                const response = await axios.get('/api/business/my-business', { 
                                     headers: { Authorization: `Bearer ${token}` },
                                     withCredentials: true 
                                 });
@@ -782,7 +782,7 @@ const Dashboard = () => {
                             businessData={businessData}
                             refreshData={async () => {
                                 const token = localStorage.getItem("token");
-                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                const response = await axios.get('/api/business/my-business', { 
                                     headers: { Authorization: `Bearer ${token}` },
                                     withCredentials: true 
                                 });
@@ -796,7 +796,7 @@ const Dashboard = () => {
                             businessData={businessData}
                             refreshData={async () => {
                                 const token = localStorage.getItem("token");
-                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                const response = await axios.get('/api/business/my-business', { 
                                     headers: { Authorization: `Bearer ${token}` },
                                     withCredentials: true 
                                 });
@@ -810,7 +810,7 @@ const Dashboard = () => {
                             businessData={businessData}
                             refreshData={async () => {
                                 const token = localStorage.getItem("token");
-                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                const response = await axios.get('/api/business/my-business', { 
                                     headers: { Authorization: `Bearer ${token}` },
                                     withCredentials: true 
                                 });
@@ -875,7 +875,7 @@ const Dashboard = () => {
                     existingData={businessData}
                     refreshData={async () => {
                         const token = localStorage.getItem("token");
-                        const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                        const response = await axios.get('/api/business/my-business', { 
                             headers: { Authorization: `Bearer ${token}` },
                             withCredentials: true 
                         });

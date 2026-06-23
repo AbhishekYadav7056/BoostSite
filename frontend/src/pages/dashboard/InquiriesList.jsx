@@ -12,7 +12,7 @@ const InquiriesList = ({ businessData, refreshData }) => {
         if (!window.confirm("Are you sure you want to delete this inquiry?")) return;
         try {
             const token = localStorage.getItem("token");
-            await axios.delete(`http://localhost:5000/api/business/inquiries/${inquiryId}`, {
+            await axios.delete(`/api/business/inquiries/${inquiryId}`, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
@@ -27,7 +27,7 @@ const InquiriesList = ({ businessData, refreshData }) => {
         const newStatus = currentStatus === 'unread' ? 'read' : 'unread';
         try {
             const token = localStorage.getItem("token");
-            await axios.put(`http://localhost:5000/api/business/inquiries/${inquiryId}/status`, { status: newStatus }, {
+            await axios.put(`/api/business/inquiries/${inquiryId}/status`, { status: newStatus }, {
                 headers: { Authorization: `Bearer ${token}` },
                 withCredentials: true
             });
