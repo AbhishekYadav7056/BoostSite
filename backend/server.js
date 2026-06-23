@@ -13,7 +13,13 @@ connectDB()
 
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: (origin, callback) => {
+      if (!origin || origin.startsWith("http://localhost") || origin.endsWith("vercel.app") || origin.endsWith("netlify.app")) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   },
 });
