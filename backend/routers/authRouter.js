@@ -3,6 +3,7 @@ import {
   register,
   verifyOTP,
   login,
+  verifyLoginOTP,
   logout,
   profile,
   forgotPassword,
@@ -23,6 +24,7 @@ const router = express.Router();
 router.post("/register", registerValidation, validate, register);
 router.post("/verify-otp", otpValidation, validate, verifyOTP);
 router.post("/login", loginValidation, validate, login);
+router.post("/verify-login-otp", verifyLoginOTP);
 
 router.post("/logout", logout);
 router.put("/complete-onboarding", protect, completeOnboarding);

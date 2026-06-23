@@ -176,7 +176,7 @@ const UpdateWebsiteForm = ({ closeModal, existingData, refreshData, onSuccess })
 
     if (postSuccess) {
         const shareText = encodeURIComponent(updateTitle + "\n\n" + updateDesc);
-        const websiteUrl = existingData?.domainName ? `https://${existingData.domainName}.gotech.com` : "https://gotech.com";
+        const websiteUrl = existingData?.domainName ? `https://${existingData.domainName}.boostsite.com` : "https://boostsite.com";
 
         const handleSocialClick = (network) => {
             if (network === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${shareText}&url=${websiteUrl}`, '_blank');

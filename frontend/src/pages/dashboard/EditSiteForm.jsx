@@ -16,6 +16,10 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                 if (businessData.footerContent) {
                     initialData.footerAddress = businessData.footerContent.address || '';
                     initialData.footerPhone = businessData.footerContent.phone || '';
+                    initialData.footerEmail = businessData.footerContent.footerEmail || '';
+                }
+                if (businessData.contactContent) {
+                    initialData.mapUrl = businessData.contactContent.mapUrl || '';
                 }
             }
             if (section === 'about' && businessData.aboutContent) initialData = { ...businessData.aboutContent };
@@ -23,7 +27,12 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                 initialData = { title: businessData.productsContent.title || '', description: businessData.productsContent.description || '', image: businessData.productsContent.image || '' };
                 setProductsList(businessData.productsContent.productsList || []);
             }
-            if (section === 'contact' && businessData.contactContent) initialData = { ...businessData.contactContent };
+            if (section === 'contact' && businessData.contactContent) {
+                initialData = { ...businessData.contactContent };
+                if (businessData.footerContent) {
+                    initialData.footerEmail = businessData.footerContent.footerEmail || '';
+                }
+            }
             
             setFormData(initialData);
         }
@@ -82,12 +91,21 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                 homeContent: section === 'home' ? formData : businessData.homeContent,
                 aboutContent: section === 'about' ? formData : businessData.aboutContent,
                 productsContent: section === 'products' ? { ...formData, productsList } : businessData.productsContent,
-                contactContent: section === 'contact' ? formData : businessData.contactContent,
-                footerContent: section === 'home' ? { 
+                footerContent: (section === 'home' || section === 'contact') ? { 
                     ...businessData.footerContent, 
-                    address: formData.footerAddress, 
-                    phone: formData.footerPhone 
+                    address: section === 'home' ? formData.footerAddress : (businessData.footerContent?.address || ''), 
+                    phone: section === 'home' ? formData.footerPhone : (businessData.footerContent?.phone || ''),
+                    footerEmail: formData.footerEmail,
+                    email: formData.footerEmail
                 } : businessData.footerContent,
+                contactContent: section === 'home' ? {
+                    ...businessData.contactContent,
+                    mapUrl: formData.mapUrl
+                } : (section === 'contact' ? {
+                    title: formData.title,
+                    description: formData.description,
+                    mapUrl: formData.mapUrl
+                } : businessData.contactContent),
             };
 
             const token = localStorage.getItem("token");
@@ -122,6 +140,22 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                     />
                 </div>
 
+                {(section === 'contact') && (
+                    <div className="bg-blue-50/5 border border-blue-500/20 p-6 rounded-2xl mb-8 shadow-sm">
+                        <label className="block text-sm font-bold text-blue-400 mb-2 flex items-center gap-2">
+                             Public Contact Email (New Field)
+                        </label>
+                        <input 
+                            type="email" 
+                            value={formData.footerEmail || ''}
+                            onChange={(e) => setFormData({...formData, footerEmail: e.target.value})}
+                            className="w-full px-4 py-3 bg-white border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none text-gray-800"
+                            placeholder="yourname@business.com"
+                        />
+                        <p className="text-[10px] text-blue-300 mt-2 font-medium uppercase tracking-wider">Note: This email will be visible to everyone on your website.</p>
+                    </div>
+                )}
+
                 <div>
                     <label className="block text-sm font-bold text-gray-700 mb-2">Description</label>
                     <textarea 
@@ -153,17 +187,19 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                 </div>
                 )}
 
-                {section === 'contact' && (
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Google Maps Embed URL</label>
-                        <input 
-                            type="text" 
-                            value={formData.mapUrl || ''}
-                            onChange={(e) => setFormData({...formData, mapUrl: e.target.value})}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none"
-                            placeholder="https://www.google.com/maps/embed?pb=..."
-                        />
-                        <p className="text-xs text-gray-500 mt-2">Paste the 'src' link from Google Maps 'Embed a map' feature.</p>
+                {(section === 'contact' || section === 'home') && (
+                    <div className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Google Maps Embed URL</label>
+                            <input 
+                                type="text" 
+                                value={formData.mapUrl || ''}
+                                onChange={(e) => setFormData({...formData, mapUrl: e.target.value})}
+                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none"
+                                placeholder="https://www.google.com/maps/embed?pb=..."
+                            />
+                            <p className="text-xs text-gray-500 mt-2">Paste the 'src' link from Google Maps 'Embed a map' feature.</p>
+                        </div>
                     </div>
                 )}
 
@@ -186,6 +222,17 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                                     type="text" 
                                     value={formData.footerPhone || ''}
                                     onChange={(e) => setFormData({...formData, footerPhone: e.target.value})}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label className="block text-sm font-bold text-gray-700 mb-2">Footer Email</label>
+                                <input 
+                                    type="email" 
+                                    value={formData.footerEmail || ''}
+                                    onChange={(e) => setFormData({...formData, footerEmail: e.target.value})}
                                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-400 outline-none"
                                 />
                             </div>
@@ -227,7 +274,7 @@ const EditSiteForm = ({ section, businessData, refreshData }) => {
                                                 <input type="text" value={product.name || ''} onChange={(e) => { const l = [...productsList]; l[index].name = e.target.value; setProductsList(l); }} className="w-full px-3 py-2 border rounded-lg" />
                                             </div>
                                             <div className="w-1/3">
-                                                <label className="block text-xs font-bold text-gray-500 mb-1">Price ($)</label>
+                                                <label className="block text-xs font-bold text-gray-500 mb-1">Price (₹)</label>
                                                 <input type="number" value={product.price || 0} onChange={(e) => { const l = [...productsList]; l[index].price = e.target.value; setProductsList(l); }} className="w-full px-3 py-2 border rounded-lg" />
                                             </div>
                                         </div>

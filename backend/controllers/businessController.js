@@ -1,5 +1,7 @@
 import Business from '../models/Business.js';
 import { generateSEOKeywords } from '../utils/aiHelper.js';
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
 // Get business details for the logged-in user (Dashboard)
 export const getBusiness = async (req, res) => {
@@ -119,6 +121,26 @@ export const getBusinessByDomain = async (req, res) => {
         if (!business) {
             return res.status(404).json({ message: 'Website not found' });
         }
+
+        if (!business.isLive) {
+            let isOwnerOrAdmin = false;
+            const token = req.headers.authorization?.split(" ")[1];
+            if (token) {
+                try {
+                    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+                    if (decoded.id === business.userId.toString()) {
+                        isOwnerOrAdmin = true;
+                    } else {
+                        const user = await User.findById(decoded.id);
+                        if (user && user.role === 'admin') isOwnerOrAdmin = true;
+                    }
+                } catch(e) {}
+            }
+
+            if (!isOwnerOrAdmin) {
+                return res.status(403).json({ message: 'This website is currently under maintenance or not yet activated.' });
+            }
+        }
         
         res.status(200).json(business);
     } catch (error) {
@@ -175,5 +197,197 @@ export const editUpdate = async (req, res) => {
     } catch (error) {
         console.error("Error editing update:", error);
         res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// --- GALLERY CONTROLLERS ---
+
+export const addGalleryImage = async (req, res) => {
+    try {
+        const { url, title } = req.body;
+        if (!url) return res.status(400).json({ message: 'Image URL is required' });
+
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        business.gallery.push({ url, title: title || 'Gallery Image' });
+        await business.save();
+
+        res.status(201).json({ message: 'Image added successfully', gallery: business.gallery });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const deleteGalleryImage = async (req, res) => {
+    try {
+        const { imageId } = req.params;
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        business.gallery = business.gallery.filter(img => img._id.toString() !== imageId);
+        await business.save();
+
+        res.status(200).json({ message: 'Image deleted successfully', gallery: business.gallery });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// --- CUSTOM PAGES CONTROLLERS ---
+
+export const createCustomPage = async (req, res) => {
+    try {
+        const { title, slug, content, image, isActive } = req.body;
+        if (!title || !slug) return res.status(400).json({ message: 'Title and Slug are required' });
+
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        // Ensure unique slug
+        if (business.customPages.some(p => p.slug === slug)) {
+            return res.status(400).json({ message: 'A page with this slug already exists' });
+        }
+
+        business.customPages.push({ title, slug, content, image, isActive });
+        await business.save();
+
+        res.status(201).json({ message: 'Page created successfully', customPages: business.customPages });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const updateCustomPage = async (req, res) => {
+    try {
+        const { pageId } = req.params;
+        const { title, slug, content, image, isActive } = req.body;
+        
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        const pageIndex = business.customPages.findIndex(p => p._id.toString() === pageId);
+        if (pageIndex === -1) return res.status(404).json({ message: 'Page not found' });
+
+        // Update fields if provided
+        if (title) business.customPages[pageIndex].title = title;
+        if (slug) {
+            // Check uniqueness if slug changed
+            if (slug !== business.customPages[pageIndex].slug && business.customPages.some(p => p.slug === slug)) {
+                return res.status(400).json({ message: 'A page with this slug already exists' });
+            }
+            business.customPages[pageIndex].slug = slug;
+        }
+        if (content !== undefined) business.customPages[pageIndex].content = content;
+        if (image !== undefined) business.customPages[pageIndex].image = image;
+        if (isActive !== undefined) business.customPages[pageIndex].isActive = isActive;
+
+        await business.save();
+
+        res.status(200).json({ message: 'Page updated successfully', customPages: business.customPages });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const deleteCustomPage = async (req, res) => {
+    try {
+        const { pageId } = req.params;
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        business.customPages = business.customPages.filter(p => p._id.toString() !== pageId);
+        await business.save();
+
+        res.status(200).json({ message: 'Page deleted successfully', customPages: business.customPages });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// --- INQUIRY CONTROLLERS ---
+
+export const submitInquiry = async (req, res) => {
+    try {
+        const { domainName } = req.params;
+        const { name, email, phone, message } = req.body;
+
+        if (!name || !email || !message) {
+            return res.status(400).json({ message: 'Name, email, and message are required' });
+        }
+
+        const business = await Business.findOne({ domainName });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        business.inquiries.push({ name, email, phone, message });
+        await business.save();
+
+        res.status(201).json({ message: 'Your inquiry has been submitted successfully.' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const deleteInquiry = async (req, res) => {
+    try {
+        const { inquiryId } = req.params;
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        business.inquiries = business.inquiries.filter(inq => inq._id.toString() !== inquiryId);
+        await business.save();
+
+        res.status(200).json({ message: 'Inquiry deleted successfully', inquiries: business.inquiries });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const updateInquiryStatus = async (req, res) => {
+    try {
+        const { inquiryId } = req.params;
+        const { status } = req.body;
+        
+        const business = await Business.findOne({ userId: req.user._id });
+        if (!business) return res.status(404).json({ message: 'Business not found' });
+
+        const inquiry = business.inquiries.find(inq => inq._id.toString() === inquiryId);
+        if (!inquiry) return res.status(404).json({ message: 'Inquiry not found' });
+
+        inquiry.status = status;
+        await business.save();
+
+        res.status(200).json({ message: 'Inquiry status updated', inquiries: business.inquiries });
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+export const updateStoreSettings = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const business = await Business.findOne({ _id: id, userId: req.user._id });
+        
+        if (!business) {
+            return res.status(404).json({ success: false, message: 'Business not found' });
+        }
+
+        const storeSettings = JSON.parse(req.body.storeSettings);
+        
+        business.storeSettings = {
+            ...business.storeSettings,
+            ...storeSettings
+        };
+
+        if (req.file) {
+            business.storeSettings.qrCodeImage = `/uploads/paymentProofs/${req.file.filename}`;
+        }
+
+        await business.save();
+        
+        res.status(200).json({ success: true, business });
+    } catch (error) {
+        console.error("Store settings update error:", error);
+        res.status(500).json({ success: false, message: 'Failed to update store settings' });
     }
 };

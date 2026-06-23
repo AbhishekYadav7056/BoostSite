@@ -44,10 +44,10 @@ export const register = async (req, res) => {
     try {
         await sendEmail(
           email,
-          "Your GoTech Verification Code",
+          "Your BoostSite Verification Code",
           `Hello,
 
-      Thank you for choosing GoTech.
+      Thank you for choosing BoostSite.
 
       Your One-Time Password (OTP) for verification is:
 
@@ -60,9 +60,9 @@ export const register = async (req, res) => {
       If you did not request this code, please ignore this email.
 
       Regards,
-      GoTech Team
+      BoostSite Team
 
-      ©  .GoTech All rights reserved.`
+      ©  .BoostSite All rights reserved.`
         );
     } catch (emailError) {
         console.error("Failed to send OTP email:", emailError);
@@ -136,6 +136,81 @@ export const login = async (req, res) => {
     if (!match)
       return res.status(400).json({ message: "Invalid password" });
 
+    // Generate login OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Delete any existing OTP for this email to avoid duplicates/confusion
+    await OTP.deleteMany({ email });
+
+    await OTP.create({
+      email,
+      otp,
+      expiresAt: Date.now() + 10 * 60 * 1000, // valid for 10 mins
+    });
+
+    try {
+        await sendEmail(
+          email,
+          "BoostSite Secure Login - OTP Verification",
+          `Hello ${user.name},
+
+          You requested to sign in to BoostSite Prime.
+
+          Your Secure One-Time Password (OTP) for login verification is:
+
+          ${otp}
+
+          This code is valid for 10 minutes.
+
+          Please do not share this code with anyone for security reasons.
+
+          If you did not request this login, please change your password immediately.
+
+          Regards,
+          BoostSite Team
+
+          © BoostSite Prime. All rights reserved.`
+        );
+    } catch (emailError) {
+        console.error("Failed to send login OTP email:", emailError);
+        return res.status(500).json({ message: "Failed to send login verification email. Please check your email configuration." });
+    }
+
+    res.json({
+      success: true,
+      requiresOTP: true,
+      email: user.email,
+      message: "Login verification code sent to your email"
+    });
+  } catch (error) {
+    console.error("Login Error:", error);
+    res.status(500).json({ message: "Internal Server Error during login" });
+  }
+};
+
+// VERIFY LOGIN OTP
+export const verifyLoginOTP = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ message: "Invalid OTP format" });
+    }
+
+    const record = await OTP.findOne({ email, otp });
+
+    if (!record || record.expiresAt < Date.now()) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+
+    // Clean up OTP records for this email
+    await OTP.deleteMany({ email });
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
     const token = generateToken(user._id);
 
     res.cookie("token", token, {
@@ -144,6 +219,8 @@ export const login = async (req, res) => {
     });
 
     res.json({
+      success: true,
+      message: "Logged in successfully",
       token,
       user: {
         name: user.name,
@@ -153,8 +230,8 @@ export const login = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error("Login Error:", error);
-    res.status(500).json({ message: "Internal Server Error during login" });
+    console.error("Verify Login OTP Error:", error);
+    res.status(500).json({ message: "Internal Server Error during OTP verification" });
   }
 };
 
@@ -227,7 +304,7 @@ export const completeOnboarding = async (req, res) => {
 
     // Create Business document so Dashboard picks it up immediately
     // Domain should ideally just be the slug for the Business model
-    const domainSlug = domain.replace('.gotech.com', '');
+    const domainSlug = domain.replace('.boostsite.com', '');
     
     let business = await Business.findOne({ userId });
     if (!business) {

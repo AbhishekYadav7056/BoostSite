@@ -1,18 +1,43 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom"; // Link imported for navigation
-// Dhyan dein: Yahan sirf registerUser aur verifyOTP import kiya gaya hai
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser, verifyOTP } from "../../services/auth.service.js";
+import {
+  FiUser,
+  FiMail,
+  FiPhone,
+  FiLock,
+  FiShield,
+  FiArrowRight,
+  FiCheckCircle,
+  FiChevronLeft,
+  FiPhoneCall,
+  FiAlertCircle,
+} from "react-icons/fi";
 
 export default function SignUp() {
   const navigate = useNavigate();
+
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState({ fullName: "", email: "", phone: "", password: "", otp: "" });
   const [loading, setLoading] = useState(false);
 
-  // Check if user is already logged in (token exists in localStorage)
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    password: "",
+    otp: "",
+  });
+
+  const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const onboardingCompleted = localStorage.getItem("onboardingCompleted") === "true";
+    const onboardingCompleted =
+      localStorage.getItem("onboardingCompleted") === "true";
+
     if (token) {
       if (onboardingCompleted) {
         navigate("/dashboard");
@@ -21,335 +46,497 @@ export default function SignUp() {
       }
     }
   }, [navigate]);
-  // STEP 1: Pehle details dalne par /register call hoga, jo OTP send karega
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const showMessage = (type, text) => {
+    setMessage({ type, text });
+  };
+
   const handleRegister = async (e) => {
     e.preventDefault();
+
     try {
       setLoading(true);
-      // API call to /register
+      setMessage({ type: "", text: "" });
+
       await registerUser({
-         name: form.fullName,
-        email: form.email,
-        phone: form.phone,
-        password: form.password
+        name: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password,
       });
-      
-      alert("Registration initiated! An OTP has been sent to your email.");
-      setStep(2); // OTP wale UI par switch karein
+
+      showMessage("success", "OTP sent successfully. Please check your email.");
+      setStep(2);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to register. Please try again.");
+      console.log("Register Error:", err.response?.data || err.message);
+
+      showMessage(
+        "error",
+        err.response?.data?.message || "Registration failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // STEP 2: OTP aane ke baad jab user OTP dalega toh /verify-otp call hoga
-  const handleVerify = async (e) => {
+  const handleVerifyOTP = async (e) => {
     e.preventDefault();
+
+    if (form.otp.length !== 6) {
+      showMessage("error", "Please enter a valid 6-digit OTP.");
+      return;
+    }
+
     try {
       setLoading(true);
-      // API call to /verify-otp
+      setMessage({ type: "", text: "" });
+
       const res = await verifyOTP({
-        email: form.email,
-        otp: form.otp
+        email: form.email.trim(),
+        otp: form.otp.trim(),
       });
-      
+
       localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user)); 
-      
-      // Navigate to welcome if this is a new signup
+      localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("onboardingCompleted", "false");
+
       navigate("/welcome");
     } catch (err) {
-  console.log("Backend Error =>", err.response?.data);
-  alert(JSON.stringify(err.response?.data));
-}finally {
+      console.log("OTP Error:", err.response?.data || err.message);
+
+      showMessage(
+        "error",
+        err.response?.data?.message || "OTP verification failed. Try again."
+      );
+    } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div> 
-    <div className="flex h-screen w-full bg-[#FFFCF5] font-sans text-gray-900 selection:bg-sky-500/30">
-      
-      {/* LEFT PANEL: Light Yellowish Background with Animation */}
-      <div className="relative flex w-full flex-col justify-center px-8 md:w-[45%] lg:px-16 xl:px-24 overflow-hidden bg-[#FFFCF5]">
-        
-        {/* Animated Background Blobs */}
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[70vw] md:w-[40vw] h-[70vw] md:h-[40vw] rounded-full bg-gradient-to-br from-sky-300/50 to-sky-200/50 mix-blend-multiply blur-[80px] animate-[spin_15s_linear_infinite]"></div>
-          <div className="absolute -bottom-[20%] -right-[10%] w-[80vw] md:w-[50vw] h-[80vw] md:h-[50vw] rounded-full bg-gradient-to-tl from-sky-400/40 to-orange-300/40 mix-blend-multiply blur-[100px] animate-[spin_20s_linear_infinite_reverse]"></div>
-        </div>
+  const passwordStatus = () => {
+    if (!form.password) return null;
 
-        <div className="relative z-10 w-full max-w-md mx-auto mb-20">
-          
-          {/* Header */}
-          <div className="mb-10 text-left">
-            <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 mb-2">
-              GoTech
-            </h1>
-            <p className="text-gray-500 text-sm mt-2">
-              {step === 1 
-                ? "Create your account to get started." 
-                : "We've sent a verification code to your email."}
-            </p>
+    if (form.password.length < 6) {
+      return {
+        width: "w-1/3",
+        color: "bg-rose-500",
+        text: "Weak password",
+        textColor: "text-rose-400",
+      };
+    }
+
+    if (form.password.length < 9) {
+      return {
+        width: "w-2/3",
+        color: "bg-amber-400",
+        text: "Medium password",
+        textColor: "text-amber-400",
+      };
+    }
+
+    return {
+      width: "w-full",
+      color: "bg-emerald-400",
+      text: "Strong password",
+      textColor: "text-emerald-400",
+    };
+  };
+
+  const strength = passwordStatus();
+
+  return (
+    <main className="relative flex min-h-screen w-full overflow-hidden bg-slate-950 text-white">
+      {/* Background effects */}
+      <div className="absolute left-[-120px] top-[-120px] h-[420px] w-[420px] rounded-full bg-violet-600/20 blur-[120px]" />
+      <div className="absolute bottom-[-140px] right-[-120px] h-[460px] w-[460px] rounded-full bg-cyan-500/20 blur-[130px]" />
+      <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fuchsia-500/10 blur-[150px]" />
+
+      {/* Left Form Section */}
+      <section className="relative z-10 flex min-h-screen w-full items-center justify-center px-5 py-10 lg:w-[46%] lg:border-r lg:border-white/10 lg:bg-slate-950/70 lg:px-10 xl:px-16">
+        <div className="w-full max-w-[460px]">
+          {/* Logo */}
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="mb-9 flex items-center gap-3"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-cyan-400 to-pink-500 shadow-lg shadow-violet-500/25">
+              <span className="text-2xl font-black text-white">G</span>
+            </div>
+
+            <div className="text-left">
+              <h1 className="text-2xl font-black tracking-tight">
+                BoostSite{" "}
+                <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">
+                  Prime
+                </span>
+              </h1>
+              <p className="text-xs font-semibold text-slate-500">
+                Build. Launch. Grow.
+              </p>
+            </div>
+          </button>
+
+          {/* Main Card */}
+          <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30 backdrop-blur-2xl sm:p-7">
+            {message.text && (
+              <div
+                className={`mb-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold ${
+                  message.type === "success"
+                    ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
+                    : "border-rose-400/25 bg-rose-400/10 text-rose-300"
+                }`}
+              >
+                {message.type === "success" ? (
+                  <FiCheckCircle className="mt-0.5 shrink-0" />
+                ) : (
+                  <FiAlertCircle className="mt-0.5 shrink-0" />
+                )}
+                <span>{message.text}</span>
+              </div>
+            )}
+
+            {step === 1 ? (
+              <>
+                <div className="mb-7">
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-violet-300">
+                    <FiShield />
+                    Secure Signup
+                  </div>
+
+                  <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
+                    Create your account
+                  </h2>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    Start your BoostSite journey with a verified account and secure
+                    onboarding.
+                  </p>
+                </div>
+
+                <form onSubmit={handleRegister} className="space-y-4">
+                  {/* Full Name */}
+                  <div>
+                    <label className="mb-2 block text-xs font-black uppercase tracking-wider text-slate-300">
+                      Full Name
+                    </label>
+
+                    <div className="group relative">
+                      <FiUser className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-violet-300" />
+
+                      <input
+                        type="text"
+                        name="fullName"
+                        required
+                        placeholder="Enter your name"
+                        value={form.fullName}
+                        onChange={handleInputChange}
+                        autoComplete="name"
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3.5 pl-12 text-sm font-semibold text-white outline-none transition-all placeholder:text-slate-600 hover:border-white/20 focus:border-violet-400 focus:ring-4 focus:ring-violet-400/10"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Email */}
+                  <div>
+                    <label className="mb-2 block text-xs font-black uppercase tracking-wider text-slate-300">
+                      Email Address
+                    </label>
+
+                    <div className="group relative">
+                      <FiMail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-violet-300" />
+
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="you@example.com"
+                        value={form.email}
+                        onChange={handleInputChange}
+                        autoComplete="email"
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3.5 pl-12 text-sm font-semibold text-white outline-none transition-all placeholder:text-slate-600 hover:border-white/20 focus:border-violet-400 focus:ring-4 focus:ring-violet-400/10"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Phone */}
+                  <div>
+                    <label className="mb-2 block text-xs font-black uppercase tracking-wider text-slate-300">
+                      Phone Number
+                    </label>
+
+                    <div className="group relative">
+                      <FiPhone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-violet-300" />
+
+                      <input
+                        type="tel"
+                        name="phone"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={form.phone}
+                        onChange={handleInputChange}
+                        autoComplete="tel"
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3.5 pl-12 text-sm font-semibold text-white outline-none transition-all placeholder:text-slate-600 hover:border-white/20 focus:border-violet-400 focus:ring-4 focus:ring-violet-400/10"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password */}
+                  <div>
+                    <label className="mb-2 block text-xs font-black uppercase tracking-wider text-slate-300">
+                      Password
+                    </label>
+
+                    <div className="group relative">
+                      <FiLock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-violet-300" />
+
+                      <input
+                        type="password"
+                        name="password"
+                        required
+                        minLength={6}
+                        placeholder="Create password"
+                        value={form.password}
+                        onChange={handleInputChange}
+                        autoComplete="new-password"
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3.5 pl-12 text-sm font-semibold text-white outline-none transition-all placeholder:text-slate-600 hover:border-white/20 focus:border-violet-400 focus:ring-4 focus:ring-violet-400/10"
+                      />
+                    </div>
+
+                    {strength && (
+                      <div className="mt-3">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full ${strength.width} ${strength.color} transition-all duration-500`}
+                          />
+                        </div>
+
+                        <p
+                          className={`mt-1.5 text-[11px] font-black uppercase tracking-wider ${strength.textColor}`}
+                        >
+                          {strength.text}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-violet-600/25 transition-all hover:scale-[1.01] hover:shadow-violet-600/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {loading ? (
+                      <>
+                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        Sending OTP...
+                      </>
+                    ) : (
+                      <>
+                        Submit & Get OTP
+                        <FiArrowRight className="text-lg" />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <p className="mt-6 text-center text-sm font-medium text-slate-400">
+                  Already have an account?{" "}
+                  <Link
+                    to="/login"
+                    className="font-black text-violet-300 transition hover:text-cyan-300"
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(1);
+                    setMessage({ type: "", text: "" });
+                  }}
+                  className="mb-6 inline-flex items-center gap-1.5 text-sm font-bold text-slate-400 transition hover:text-white"
+                >
+                  <FiChevronLeft />
+                  Back to signup
+                </button>
+
+                <div className="mb-7">
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                    <FiShield />
+                    Email Verification
+                  </div>
+
+                  <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
+                    Verify your OTP
+                  </h2>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    Enter the 6-digit OTP sent to{" "}
+                    <span className="font-bold text-cyan-300">
+                      {form.email}
+                    </span>
+                  </p>
+                </div>
+
+                <form onSubmit={handleVerifyOTP} className="space-y-5">
+                  <div>
+                    <label className="mb-3 block text-center text-xs font-black uppercase tracking-wider text-slate-300">
+                      Verification Code
+                    </label>
+
+                    <input
+                      type="text"
+                      name="otp"
+                      required
+                      maxLength={6}
+                      inputMode="numeric"
+                      placeholder="000000"
+                      value={form.otp}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          otp: e.target.value.replace(/\D/g, ""),
+                        }))
+                      }
+                      className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-4 text-center text-3xl font-black tracking-[0.35em] text-white outline-none transition-all placeholder:text-slate-700 hover:border-white/20 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 via-violet-500 to-fuchsia-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-cyan-600/20 transition-all hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {loading ? (
+                      <>
+                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        Verifying OTP...
+                      </>
+                    ) : (
+                      <>
+                        Verify & Activate Account
+                        <FiCheckCircle className="text-lg" />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-center text-xs font-medium leading-5 text-slate-500">
+                    Didn't receive OTP? Please check spam folder or go back and
+                    submit again.
+                  </p>
+                </form>
+              </>
+            )}
           </div>
 
-          {step === 1 ? (
-            /* ================= STEP 1: REGISTRATION FORM ================= */
-            <form onSubmit={handleRegister} className="space-y-5">
-              
-              {/* Name Field */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="h-5 w-5 text-gray-400 group-focus-within:text-sky-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="John Doe"
-                    required
-                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                    className="w-full rounded-xl bg-white/90 backdrop-blur-md border border-sky-200/80 pl-11 pr-4 py-3.5 text-gray-900 placeholder-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none transition-all duration-300 shadow-sm hover:shadow-md"
-                  />
-                </div>
-              </div>
-
-              {/* Email Field */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="h-5 w-5 text-gray-400 group-focus-within:text-sky-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                    </svg>
-                  </div>
-                  <input
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full rounded-xl bg-white/90 backdrop-blur-md border border-sky-200/80 pl-11 pr-4 py-3.5 text-gray-900 placeholder-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none transition-all duration-300 shadow-sm hover:shadow-md"
-                  />
-                </div>
-              </div>
-
-              {/* Phone Field */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg className="h-5 w-5 text-gray-400 group-focus-within:text-sky-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                  </div>
-                  <input
-                    type="tel"
-                    placeholder="+1 (555) 000-0000"
-                    required
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-xl bg-white/90 backdrop-blur-md border border-sky-200/80 pl-11 pr-4 py-3.5 text-gray-900 placeholder-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none transition-all duration-300 shadow-sm hover:shadow-md"
-                  />
-                </div>
-              </div>
-
-              {/* Password Field */}
-<div>
-  <label className="block text-sm font-semibold text-gray-700 mb-2">
-    Password
-  </label>
-
-  <div className="relative group">
-    {/* Lock Icon */}
-    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-      <svg
-        className="h-5 w-5 text-gray-400 group-focus-within:text-sky-500 transition-colors"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-        />
-      </svg>
-    </div>
-
-    <input
-      type="password"
-      placeholder="••••••••"
-      required
-      minLength={6}
-      onChange={(e) =>
-        setForm({ ...form, password: e.target.value })
-      }
-      className="w-full rounded-xl bg-white/90 backdrop-blur-md border border-sky-200/80 pl-11 pr-4 py-3.5 text-gray-900 placeholder-gray-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none transition-all duration-300 shadow-sm hover:shadow-md"
-    />
-  </div>
-
-  {/* Password Rules */}
-  <p className="text-xs text-gray-500 mt-2">
-    Password must be at least 6 characters long.
-  </p>
-
-  {/* Strength UI */}
-  {form.password && (
-    <div className="mt-3">
-      <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-        <div
-          className={`h-full transition-all duration-300 ${
-            form.password.length < 6
-              ? "w-1/3 bg-red-500"
-              : form.password.length < 8
-              ? "w-2/3 bg-sky-500"
-              : "w-full bg-green-500"
-          }`}
-        ></div>
-      </div>
-
-      <p
-        className={`text-sm mt-1 font-medium ${
-          form.password.length < 6
-            ? "text-red-500"
-            : form.password.length < 8
-            ? "text-sky-600"
-            : "text-green-600"
-        }`}
-      >
-        {form.password.length < 6
-          ? "Weak Password"
-          : form.password.length < 8
-          ? "Medium Password"
-          : "Strong Password"}
-      </p>
-    </div>
-  )}
-</div>
-
-              {/* Send OTP Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="group w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-sky-500 to-orange-500 hover:from-sky-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 focus:ring-offset-[#FFFCF5] transition-all duration-300 shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:shadow-[0_0_30px_rgba(245,158,11,0.6)] transform hover:-translate-y-0.5 mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {loading ? "Sending OTP..." : "Create Account & Send OTP"}
-              </button>
-              
-              <p className="text-center text-sm text-gray-500 mt-6">
-                Already have an account? <Link to="/" className="font-bold text-sky-600 hover:text-sky-700 transition-colors">Sign in</Link>
-              </p>
-
-            </form>
-
-          ) : (
-
-            /* ================= STEP 2: OTP VERIFICATION ================= */
-            <form onSubmit={handleVerify} className="space-y-6">
-              
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-4 text-center">
-                  Enter 6-digit OTP
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="• • • • • •"
-                    required
-                    maxLength={6}
-                    onChange={(e) => setForm({ ...form, otp: e.target.value })}
-                    className="w-full rounded-xl bg-white/90 backdrop-blur-md border border-sky-200/80 py-4 text-center text-2xl font-bold tracking-[0.5em] text-gray-900 placeholder-gray-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none transition-all duration-300 shadow-inner"
-                  />
-                </div>
-              </div>
-                  
-              <div className="flex flex-col gap-3">
-                {/* Verify & Create Button */}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-rose-500 to-teal-500 hover:from-rose-600 hover:to-teal-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500 focus:ring-offset-[#FFFCF5] transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] transform hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {loading ? "Verifying..." : "Verify & Complete Signup"}
-                </button>
-                
-                {/* Back / Change Email option */}
-                <button 
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="w-full py-3 text-sm font-medium text-gray-500 hover:text-gray-800 transition-colors"
-                >
-                  Change Email Address
-                </button>
-              </div>
-
-            </form>
-          )}
-
-        </div>
-
-        {/* LEFT BOTTOM: Prominent Clickable 'Call Us' Box */}
-        <div className="absolute bottom-6 left-6 md:left-10 z-50">
-          <a href="tel:+18001234567" className="group flex items-center gap-4 p-2 pr-5 bg-white/95 backdrop-blur-md border border-sky-200 shadow-[0_8px_30px_rgb(0,0,0,0.08)] rounded-full hover:shadow-[0_8px_30px_rgba(245,158,11,0.25)] hover:border-sky-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
-            <div className="h-12 w-12 rounded-full bg-gradient-to-r from-green-400 to-rose-500 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <svg className="w-6 h-6 animate-[pulse_2s_ease-in-out_infinite]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
+          {/* Help Box */}
+          <a
+            href="tel:+9100000000"
+            className="mt-5 flex w-fit items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] p-1.5 pr-4 text-white shadow-lg shadow-black/20 backdrop-blur-xl transition hover:border-violet-400/30"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-violet-600 to-cyan-500">
+              <FiPhoneCall className="h-5 w-5" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">Need Help? Call Us</span>
-              <span className="text-base font-black text-gray-900 tracking-tight">+1 (800) 123-4567</span>
+
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                Need Help?
+              </p>
+              <p className="text-sm font-black">+9100000000</p>
             </div>
           </a>
         </div>
+      </section>
 
-      </div>
+      {/* Right Visual Section */}
+      <section className="relative hidden min-h-screen items-center justify-center overflow-hidden lg:flex lg:w-[54%]">
+        <img
+          src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80"
+          alt="BoostSite background"
+          className="absolute inset-0 h-full w-full scale-105 object-cover opacity-55"
+        />
 
-      {/* RIGHT PANEL: Image with Overlay */}
-      <div className="hidden md:flex md:w-[55%] relative items-center justify-center overflow-hidden">
-        
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80"
-            alt="Dashboard aesthetic"
-            className="w-full h-full object-cover opacity-90 scale-105 transform hover:scale-100 transition-transform duration-[10000ms] ease-out"
-          />
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#FFFCF5]/30 to-[#FFFCF5]"></div>
-        </div>
-        
-        {/* Floating Glass Card */}
-        <div className="relative z-10 p-10 max-w-lg text-left backdrop-blur-md bg-white/40 rounded-3xl border border-white/50 shadow-2xl mx-12">
-          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-sky-400 to-orange-500 flex items-center justify-center mb-6 shadow-lg shadow-sky-500/30">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/65 to-slate-950/20" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-violet-600/20 via-transparent to-cyan-400/20" />
+
+        <div className="absolute left-20 top-24 h-64 w-64 rounded-full bg-violet-500/20 blur-[100px]" />
+        <div className="absolute bottom-24 right-20 h-72 w-72 rounded-full bg-cyan-400/20 blur-[110px]" />
+
+        <div className="relative z-10 mx-10 max-w-xl rounded-[36px] border border-white/10 bg-slate-950/35 p-10 shadow-2xl shadow-black/40 backdrop-blur-2xl">
+          <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-lg shadow-violet-500/25">
+            <FiShield className="text-3xl text-white" />
           </div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-4 leading-snug">
-            Streamline operations with <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-orange-600">GoTech</span>
+
+          <h2 className="text-5xl font-black leading-tight tracking-tight">
+            Launch your site.
+            <br />
+            <span className="bg-gradient-to-r from-violet-300 via-cyan-200 to-pink-300 bg-clip-text text-transparent">
+              Build your dream.
+            </span>
           </h2>
-          <p className="text-gray-700 text-base leading-relaxed font-medium">
-            Join thousands of professionals on the intelligent platform to manage, analyze, and accelerate your business processes securely.
+
+          <p className="mt-6 max-w-md text-base font-medium leading-8 text-slate-300">
+            Create high-performing websites with secure onboarding, business
+            profile setup, hosting tools, and smart SEO features.
           </p>
-          
-          <div className="mt-8 flex items-center gap-4">
-            <div className="flex -space-x-3">
-              <img className="w-10 h-10 rounded-full border-2 border-white" src="https://i.pravatar.cc/100?img=1" alt="User" />
-              <img className="w-10 h-10 rounded-full border-2 border-white" src="https://i.pravatar.cc/100?img=2" alt="User" />
-              <img className="w-10 h-10 rounded-full border-2 border-white" src="https://i.pravatar.cc/100?img=3" alt="User" />
-              <div className="w-10 h-10 rounded-full border-2 border-white bg-orange-100 flex items-center justify-center text-xs font-bold text-orange-600">+2k</div>
+
+          <div className="mt-9 grid grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <p className="text-2xl font-black text-white">2k+</p>
+              <p className="mt-1 text-xs font-bold text-slate-400">
+                Active Users
+              </p>
             </div>
-            <span className="text-sm font-semibold text-gray-700">Professionals trust us</span>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <p className="text-2xl font-black text-white">99%</p>
+              <p className="mt-1 text-xs font-bold text-slate-400">
+                Secure Flow
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <p className="text-2xl font-black text-white">24/7</p>
+              <p className="mt-1 text-xs font-bold text-slate-400">
+                Support
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
+            <div className="flex -space-x-3">
+              {[35, 48, 64].map((num) => (
+                <img
+                  key={num}
+                  src={`https://i.pravatar.cc/100?img=${num}`}
+                  alt="User avatar"
+                  className="h-10 w-10 rounded-full border-2 border-slate-950 object-cover"
+                />
+              ))}
+
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-slate-950 bg-violet-950 text-xs font-black text-violet-300">
+                +2k
+              </div>
+            </div>
+
+            <p className="text-sm font-bold text-slate-400">
+              Trusted by modern business owners and developers.
+            </p>
           </div>
         </div>
-
-      </div>
-    </div>
-    </div>
+      </section>
+    </main>
   );
 }

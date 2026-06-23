@@ -4,12 +4,19 @@ import axios from 'axios';
 import { 
     FiHome, FiGlobe, FiKey, FiBarChart2, FiFolder, FiFileText, 
     FiSettings, FiCreditCard, FiHeadphones, FiSearch, FiBell, 
-    FiMoon, FiSun, FiPlus, FiMenu, FiCheckCircle, FiExternalLink, FiLogOut
+    FiMoon, FiSun, FiPlus, FiMenu, FiCheckCircle, FiExternalLink, FiLogOut, FiMessageSquare
 } from 'react-icons/fi';
 import { FaRocket } from 'react-icons/fa';
 import UpdateWebsiteForm from './UpdateWebsiteForm';
 import EditSiteForm from './EditSiteForm';
 import UpdatesList from './UpdatesList';
+import EditGallery from './EditGallery';
+import EditPages from './EditPages';
+import InquiriesList from './InquiriesList';
+import Pricing from './Pricing';
+import Payment from './Payment';
+import StoreSettings from './StoreSettings';
+import MyOrders from './MyOrders';
 
 const Dashboard = () => {
     const navigate = useNavigate();
@@ -24,6 +31,7 @@ const Dashboard = () => {
     const [isDynamicWebsiteMenuOpen, setIsDynamicWebsiteMenuOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [editKeywords, setEditKeywords] = useState('');
+    const [selectedPlan, setSelectedPlan] = useState(null);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -48,6 +56,27 @@ const Dashboard = () => {
 
         fetchData();
     }, []);
+
+    // Auto-update polling for dashboard and inquiries tabs
+    useEffect(() => {
+        let intervalId;
+        if (activeTab === 'dashboard' || activeTab === 'inquiries' || activeTab === 'pricing') {
+            intervalId = setInterval(async () => {
+                try {
+                    const token = localStorage.getItem("token");
+                    if (!token) return;
+                    const response = await axios.get('http://localhost:5000/api/business/my-business', {
+                        headers: { Authorization: `Bearer ${token}` },
+                        withCredentials: true
+                    });
+                    setBusinessData(response.data);
+                } catch (error) {
+                    console.error("Auto-update failed", error);
+                }
+            }, 5000);
+        }
+        return () => clearInterval(intervalId);
+    }, [activeTab]);
 
     const handleLogout = () => {
         localStorage.removeItem("user");
@@ -113,9 +142,9 @@ const Dashboard = () => {
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 className="text-[10px] text-blue-500 hover:text-blue-600 hover:underline flex items-center gap-1 mt-0.5 truncate w-40"
-                                title={`https://${businessData.domainName}.gotech.com`}
+                                title={`https://${businessData.domainName}.boostsite.com`}
                             >
-                                <FiExternalLink /> {businessData.domainName}.gotech.com
+                                <FiExternalLink /> {businessData.domainName}.boostsite.com
                             </a>
                         ) : (
                             <p className="text-xs text-gray-500">SEO Dashboard</p>
@@ -131,6 +160,21 @@ const Dashboard = () => {
                     <button onClick={() => setActiveTab('generate_seo')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'generate_seo' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
                         <FiFileText className="text-lg" /> Generate SEO
                     </button>
+                    <button onClick={() => setActiveTab('inquiries')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'inquiries' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                        <FiMessageSquare className="text-lg" /> Queries
+                    </button>
+                    <button onClick={() => setActiveTab('pricing')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'pricing' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                        <FiCreditCard className="text-lg" /> Pricing Plans
+                    </button>
+                    
+                    <div className="pt-4 mt-4 border-t border-gray-100">
+                        <button onClick={() => setActiveTab('store_orders')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'store_orders' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                            <span className="text-lg">🛒</span> Store Orders
+                        </button>
+                        <button onClick={() => setActiveTab('store_settings')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'store_settings' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                            <span className="text-lg">🏦</span> Payment QR Setup
+                        </button>
+                    </div>
 
                     <div className="pt-4 mt-4 border-t border-gray-100">
                         <button 
@@ -156,6 +200,12 @@ const Dashboard = () => {
                                 <button onClick={() => setActiveTab('edit_contact')} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${activeTab === 'edit_contact' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
                                     <FiGlobe className="text-lg" /> Contact
                                 </button>
+                                <button onClick={() => setActiveTab('edit_gallery')} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${activeTab === 'edit_gallery' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                                    <FiGlobe className="text-lg" /> Gallery
+                                </button>
+                                <button onClick={() => setActiveTab('edit_pages')} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${activeTab === 'edit_pages' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
+                                    <FiGlobe className="text-lg" /> Custom Pages
+                                </button>
                             </div>
                         )}
                     </div>
@@ -164,7 +214,7 @@ const Dashboard = () => {
                         <button onClick={() => setActiveTab('settings')} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${activeTab === 'settings' ? 'bg-sky-50 text-sky-600 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}>
                             <FiSettings className="text-lg" /> Settings
                         </button>
-                        <a href="mailto:gotechprime@gmail.com" className="w-full flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-sm">
+                        <a href="mailto:boostsiteprime@gmail.com" className="w-full flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg text-sm">
                             <FiHeadphones className="text-lg" /> Support
                         </a>
                     </div>
@@ -191,8 +241,34 @@ const Dashboard = () => {
                             <FiMenu className="text-2xl" />
                         </button>
                         <div>
-                            <h2 className={`text-lg font-bold flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>Welcome back {userData?.name }! <span role="img" aria-label="wave"></span></h2>
-
+                            <h2 className={`text-lg font-bold flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                                Welcome back, {userData?.name || 'User'}! 
+                                {businessData?.planName && (
+                                    <span className={`ml-2 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-tighter shadow-sm ${
+                                        businessData.planName !== 'free' 
+                                        ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white' 
+                                        : 'bg-gray-100 text-gray-400'
+                                    }`}>
+                                        {businessData.planName} Plan
+                                    </span>
+                                )}
+                            </h2>
+                            {businessData?.isLive && (
+                                <div className="flex items-center gap-2">
+                                    <span className="flex items-center gap-1 text-[10px] font-black text-green-500 uppercase tracking-widest animate-pulse">
+                                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div> Live Site
+                                    </span>
+                                    <a 
+                                        href={`/site/${businessData.domainName}`} 
+                                        target="_blank" 
+                                        rel="noreferrer"
+                                        className="text-[11px] font-black text-sky-500 hover:text-sky-600 underline underline-offset-4"
+                                        title="In production, this will be: domainName.boostsite.com"
+                                    >
+                                        Visit Live Site →
+                                    </a>
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -495,7 +571,7 @@ const Dashboard = () => {
                                     <FaRocket className="absolute -left-2 top-1/2 -translate-y-1/2 text-7xl text-white/10" />
                                     <div className="relative z-10 pl-6">
                                         <h3 className="font-bold text-lg mb-2 text-sky-400">Dynamic Website</h3>
-                                        <p className="text-xs text-gray-300 mb-4">With GoTech, your website is dynamic. Every update generates real-time SEO pages that rank instantly.</p>
+                                        <p className="text-xs text-gray-300 mb-4">With BoostSite, your website is dynamic. Every update generates real-time SEO pages that rank instantly.</p>
                                         <a href={`/site/${businessData?.domainName}`} target="_blank" rel="noopener noreferrer" className="inline-block bg-sky-400 hover:bg-sky-500 text-gray-900 font-bold py-2 px-4 rounded text-xs transition-colors">
                                             View Live Site →
                                         </a>
@@ -699,6 +775,74 @@ const Dashboard = () => {
                                 setBusinessData(response.data);
                             }}
                         />
+                    )}
+
+                    {activeTab === 'edit_gallery' && (
+                        <EditGallery 
+                            businessData={businessData}
+                            refreshData={async () => {
+                                const token = localStorage.getItem("token");
+                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                    headers: { Authorization: `Bearer ${token}` },
+                                    withCredentials: true 
+                                });
+                                setBusinessData(response.data);
+                            }}
+                        />
+                    )}
+
+                    {activeTab === 'edit_pages' && (
+                        <EditPages 
+                            businessData={businessData}
+                            refreshData={async () => {
+                                const token = localStorage.getItem("token");
+                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                    headers: { Authorization: `Bearer ${token}` },
+                                    withCredentials: true 
+                                });
+                                setBusinessData(response.data);
+                            }}
+                        />
+                    )}
+
+                    {activeTab === 'inquiries' && (
+                        <InquiriesList 
+                            businessData={businessData}
+                            refreshData={async () => {
+                                const token = localStorage.getItem("token");
+                                const response = await axios.get('http://localhost:5000/api/business/my-business', { 
+                                    headers: { Authorization: `Bearer ${token}` },
+                                    withCredentials: true 
+                                });
+                                setBusinessData(response.data);
+                            }}
+                        />
+                    )}
+
+                    {activeTab === 'pricing' && (
+                        <Pricing onSelectPlan={(plan) => {
+                            setSelectedPlan(plan);
+                            setActiveTab('payment');
+                        }} />
+                    )}
+
+                    {activeTab === 'payment' && (
+                        <Payment 
+                            selectedPlan={selectedPlan} 
+                            businessData={businessData} 
+                            onBack={() => setActiveTab('pricing')} 
+                        />
+                    )}
+
+                    {activeTab === 'store_settings' && (
+                        <StoreSettings 
+                            businessData={businessData} 
+                            setBusinessData={setBusinessData} 
+                        />
+                    )}
+
+                    {activeTab === 'store_orders' && (
+                        <MyOrders />
                     )}
                 </main>
             </div>

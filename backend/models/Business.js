@@ -94,7 +94,72 @@ const BusinessSchema = new mongoose.Schema({
             image: String,
             seoKeywords: [String]
         }
-    ]
+    ],
+    gallery: {
+        type: [{
+            url: String,
+            title: String
+        }],
+        default: []
+    },
+    customPages: {
+        type: [{
+            title: String,
+            slug: String,
+            content: String,
+            image: String,
+            isActive: { type: Boolean, default: true }
+        }],
+        default: []
+    },
+    inquiries: {
+        type: [{
+            name: { type: String, required: true },
+            email: { type: String, required: true },
+            phone: String,
+            message: { type: String, required: true },
+            date: { type: Date, default: Date.now },
+            status: { type: String, default: 'unread' }
+        }],
+        default: []
+    },
+    isLive: {
+        type: Boolean,
+        default: false
+    },
+    status: {
+        type: String,
+        enum: ['draft', 'pending', 'live'],
+        default: 'draft'
+    },
+    planRequired: {
+        type: Boolean,
+        default: false
+    },
+    planName: {
+        type: String,
+        default: 'free'
+    },
+    paymentStatus: {
+        type: String,
+        enum: ['pending', 'paid', 'unpaid'],
+        default: 'unpaid'
+    },
+    planActivatedAt: {
+        type: Date
+    },
+    planExpiresAt: {
+        type: Date
+    },
+    storeSettings: {
+        upiId: { type: String, default: '' },
+        qrCodeImage: { type: String, default: '' },
+        bankName: { type: String, default: '' },
+        accountName: { type: String, default: '' },
+        accountNumber: { type: String, default: '' },
+        ifscCode: { type: String, default: '' },
+        isStoreActive: { type: Boolean, default: true }
+    }
 }, { timestamps: true });
 
 export default mongoose.model('Business', BusinessSchema);

@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useBusiness } from "../../context/BusinessContext";
+import { FiSearch, FiCheck, FiX, FiArrowLeft, FiHelpCircle } from "react-icons/fi";
 
 const categories = [
   {
@@ -50,14 +51,12 @@ export default function Setup() {
   const [selected, setSelected] = useState(businessData.category || null);
   const [search, setSearch] = useState("");
   const [showHelp, setShowHelp] = useState(false);
-  const [publishState, setPublishState] = useState("idle"); // idle | publishing | success
+  const [publishState, setPublishState] = useState("idle");
 
-  // Generate clean URL slug from business name
   const domainSlug = useMemo(() => {
     return businessName.toLowerCase().replace(/[^a-z0-9]/g, "");
   }, [businessName]);
 
-  // Filter categories based on search
   const filtered = useMemo(() => {
     return categories.filter(
       (c) =>
@@ -66,7 +65,6 @@ export default function Setup() {
     );
   }, [search]);
 
-  // Redirect to login if no token
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) navigate("/login");
@@ -79,7 +77,7 @@ export default function Setup() {
 
     try {
       const token = localStorage.getItem("token");
-      const fullDomain = `${domainSlug}.gotech.com`;
+      const fullDomain = `${domainSlug}.boostsite.com`;
 
       await axios.put(
         "http://localhost:5000/api/users/complete-onboarding",
@@ -95,7 +93,6 @@ export default function Setup() {
         }
       );
 
-      // Successfully onboarded, update localStorage
       localStorage.setItem("onboardingCompleted", "true");
 
       setBusinessData({
@@ -104,15 +101,12 @@ export default function Setup() {
         domain: fullDomain,
       });
 
-      // Simulate build delay for better UX
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await new Promise((resolve) => setTimeout(resolve, 2200));
       setPublishState("success");
-      
-      // Automatically navigate to dashboard after a short delay
+
       setTimeout(() => {
         navigate("/dashboard");
-      }, 3000);
-      
+      }, 2500);
     } catch (error) {
       console.error("Publish error:", error);
       setPublishState("idle");
@@ -121,234 +115,275 @@ export default function Setup() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#FFFCF5] flex justify-center items-center p-4 sm:p-8 font-sans selection:bg-sky-500/30">
+    <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-8 bg-gradient-to-br from-[#eaf4ff] via-[#fbf7ff] to-[#fff1f7] font-sans text-slate-950">
       
-      {/* Animated Background Blobs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-gradient-to-br from-sky-300/50 to-sky-400/30 blur-[120px] animate-[pulse_6s_ease-in-out_infinite]"></div>
-        <div className="absolute top-[20%] -right-[10%] w-[60%] h-[80%] rounded-full bg-gradient-to-bl from-orange-300/40 to-rose-300/20 blur-[150px] animate-[pulse_8s_ease-in-out_infinite]"></div>
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[50%] h-[40%] rounded-full bg-gradient-to-t from-sky-200/30 to-transparent blur-[100px] animate-[pulse_5s_ease-in-out_infinite]"></div>
+      {/* Background */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -left-28 top-20 w-[430px] h-[430px] rounded-full bg-blue-300/25 blur-3xl" />
+        <div className="absolute -right-28 bottom-10 w-[480px] h-[480px] rounded-full bg-pink-300/25 blur-3xl" />
+        <div className="absolute top-[-120px] right-[20%] w-[420px] h-[420px] rounded-full bg-purple-300/20 blur-3xl" />
+
+        <div className="absolute left-10 bottom-20 w-72 h-72 rounded-full border border-blue-200/60 bg-white/25 backdrop-blur-md shadow-2xl shadow-blue-200/40" />
+        <div className="absolute left-24 bottom-36 w-44 h-44 rounded-full border border-blue-300/30" />
+        <div className="absolute left-4 bottom-56 w-16 h-16 rounded-2xl bg-white/80 shadow-xl flex items-center justify-center text-3xl">📍</div>
+        <div className="absolute left-24 bottom-16 w-16 h-16 rounded-2xl bg-white/80 shadow-xl flex items-center justify-center text-3xl">📊</div>
+
+        <div className="absolute right-10 bottom-24 flex items-end gap-3 opacity-40">
+          <div className="w-10 h-36 bg-blue-400/30 rounded-t-2xl" />
+          <div className="w-12 h-52 bg-purple-400/30 rounded-t-2xl" />
+          <div className="w-10 h-28 bg-pink-400/30 rounded-t-2xl" />
+          <div className="w-14 h-64 bg-blue-500/25 rounded-t-2xl" />
+        </div>
+
+        <div className="absolute inset-0 opacity-[0.25] bg-[radial-gradient(#60a5fa_1px,transparent_1px)] [background-size:28px_28px]" />
       </div>
 
-      {/* =========== PUBLISHING LOADER =========== */}
+      {/* Publishing */}
       {publishState === "publishing" && (
-        <div className="fixed inset-0 z-50 bg-[#FFFCF5]/95 backdrop-blur-xl flex flex-col items-center justify-center">
-          {/* Spinning rings */}
-          <div className="relative w-28 h-28 mb-8">
-            <div className="absolute inset-0 rounded-full border-4 border-sky-100"></div>
-            <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-sky-500 animate-spin"></div>
-            <div className="absolute inset-3 rounded-full border-4 border-transparent border-t-orange-400 animate-[spin_0.8s_linear_infinite_reverse]"></div>
-            <div className="absolute inset-0 flex items-center justify-center text-3xl"></div>
-          </div>
-          <h2 className="text-3xl font-extrabold text-gray-900 mb-3">Building your website...</h2>
-          <p className="text-gray-500 text-base">Sit tight, this only takes a few seconds!</p>
-          {/* Animated dots */}
-          <div className="flex gap-2 mt-6">
-            <div className="w-2 h-2 rounded-full bg-sky-500 animate-[bounce_1s_infinite_0ms]"></div>
-            <div className="w-2 h-2 rounded-full bg-sky-400 animate-[bounce_1s_infinite_150ms]"></div>
-            <div className="w-2 h-2 rounded-full bg-sky-300 animate-[bounce_1s_infinite_300ms]"></div>
-          </div>
+        <div className="fixed inset-0 z-[100] bg-white/90 backdrop-blur-2xl flex flex-col items-center justify-center">
+          <div className="w-24 h-24 rounded-full border-4 border-blue-100 border-t-blue-600 animate-spin mb-8" />
+          <h2 className="text-4xl font-black text-slate-950 mb-3">Creating your website...</h2>
+          <p className="text-slate-500 font-semibold">Please wait, your business website is going live.</p>
         </div>
       )}
 
-      {/* =========== SUCCESS SCREEN =========== */}
+      {/* Success */}
       {publishState === "success" && (
-        <div className="fixed inset-0 z-50 bg-[#FFFCF5]/95 backdrop-blur-xl flex items-center justify-center p-6">
-          <div className="bg-white border border-rose-100 p-10 rounded-[40px] shadow-[0_30px_80px_-10px_rgba(16,185,129,0.2)] max-w-lg w-full text-center">
-            {/* Animated checkmark */}
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-rose-400 to-teal-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-rose-300/40">
-              <svg className="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-              </svg>
+        <div className="fixed inset-0 z-[100] bg-white/95 backdrop-blur-2xl flex items-center justify-center p-6">
+          <div className="bg-white rounded-[3rem] p-10 max-w-lg w-full text-center shadow-2xl shadow-blue-500/20 border border-blue-100">
+            <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 flex items-center justify-center text-white text-5xl">
+              ✓
             </div>
-
-            <h2 className="text-4xl font-extrabold text-gray-900 mb-2">You're Live! </h2>
-            <p className="text-gray-500 mb-6 text-base">Your website is ready at:</p>
-
-            {/* Domain pill */}
-            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-lg mb-8">
-              🌐 {domainSlug}.gotech.com
+            <h2 className="text-4xl font-black mb-3">You are Live!</h2>
+            <p className="text-slate-500 font-semibold mb-8">Your website has been created successfully.</p>
+            <div className="bg-blue-50 text-blue-700 font-black rounded-2xl px-5 py-4 mb-8">
+              {domainSlug}.boostsite.com
             </div>
-
             <button
               onClick={() => navigate("/dashboard")}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-orange-500 text-white font-extrabold text-lg shadow-[0_0_30px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] hover:-translate-y-0.5 transition-all duration-300"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white font-black text-lg shadow-xl shadow-blue-500/25"
             >
-              Go to Dashboard →
+              Go to Dashboard
             </button>
           </div>
         </div>
       )}
 
-      {/* =========== HELP MODAL =========== */}
+      {/* Help Modal */}
       {showHelp && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-6" onClick={() => setShowHelp(false)}>
-          <div className="bg-white rounded-[32px] shadow-2xl max-w-md w-full p-8" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-orange-500 flex items-center justify-center text-white text-xl">❓</div>
-              <div>
-                <h3 className="text-xl font-extrabold text-gray-900">Need Help?</h3>
-                <p className="text-sm text-gray-500">We're here for you 24/7</p>
-              </div>
-            </div>
-            <div className="space-y-4 mb-8">
-              <div className="flex items-start gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-100">
-                <span className="text-2xl">📝</span>
-                <div>
-                  <p className="font-bold text-gray-800 text-sm">Enter your business name</p>
-                  <p className="text-gray-500 text-xs mt-1">Your business name will become your website URL automatically.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-100">
-                <span className="text-2xl">🏷️</span>
-                <div>
-                  <p className="font-bold text-gray-800 text-sm">Select your business category</p>
-                  <p className="text-gray-500 text-xs mt-1">Choose the category that best matches your business type.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-100">
-                <span className="text-2xl"></span>
-                <div>
-                  <p className="font-bold text-gray-800 text-sm">Click "Create My Website"</p>
-                  <p className="text-gray-500 text-xs mt-1">We'll generate your website and you'll be live in seconds!</p>
-                </div>
-              </div>
-            </div>
-            {/* Call us */}
-            <a href="tel:+18001234567" className="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-green-50 to-rose-50 border border-green-200 hover:border-green-400 transition-all group">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-green-400 to-rose-500 flex items-center justify-center text-white text-xl group-hover:scale-110 transition-transform">📞</div>
-              <div>
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Call Us Directly</p>
-                <p className="text-base font-extrabold text-gray-900">+1 (800) 123-4567</p>
-              </div>
-            </a>
-            <button onClick={() => setShowHelp(false)} className="mt-4 w-full py-3 rounded-2xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors">
-              Close
+        <div className="fixed inset-0 z-[110] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-6" onClick={() => setShowHelp(false)}>
+          <div className="bg-white rounded-[2rem] shadow-2xl p-8 max-w-md w-full relative" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setShowHelp(false)} className="absolute right-6 top-6 text-slate-400">
+              <FiX size={22} />
             </button>
+            <h3 className="text-2xl font-black mb-3">Need Help?</h3>
+            <p className="text-slate-500 font-semibold mb-6">Fill your business name and select category. Then publish your website.</p>
+            <div className="space-y-3">
+              <div className="p-4 bg-blue-50 rounded-2xl font-bold text-blue-700"> Instant website setup</div>
+              <div className="p-4 bg-purple-50 rounded-2xl font-bold text-purple-700">💎 Premium business design</div>
+              <div className="p-4 bg-pink-50 rounded-2xl font-bold text-pink-700">⚡ Fast deployment</div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* =========== MAIN CARD =========== */}
-      <div className="w-full max-w-3xl bg-white/80 backdrop-blur-2xl border border-white/80 shadow-[0_20px_60px_-15px_rgba(245,158,11,0.25)] rounded-[40px] flex flex-col h-[90vh] max-h-[850px] relative z-10 overflow-hidden text-gray-900">
+      {/* Main Card */}
+      <div className="relative z-10 w-full max-w-6xl h-[88vh] max-h-[900px] bg-white/80 backdrop-blur-3xl border border-white/80 rounded-[42px] overflow-hidden shadow-[0_40px_120px_-30px_rgba(37,99,235,0.28)] flex flex-col">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 sm:px-10 border-b border-gray-100 bg-white/60">
+        <div className="px-8 sm:px-12 py-7 flex items-center justify-between border-b border-slate-100/80 bg-white/50">
           <button
             onClick={() => window.history.back()}
-            className="w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center text-lg font-bold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm"
+            className="w-12 h-12 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-blue-600 hover:scale-105 transition"
           >
-            ←
+            <FiArrowLeft size={20} />
           </button>
-          <h1 className="font-extrabold text-xl text-gray-900">Setup Your Profile</h1>
+
+          <div className="text-center">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
+              Setup Your Profile
+            </h1>
+            <p className="text-xs sm:text-sm font-black tracking-[0.35em] text-blue-600 mt-2">
+              STEP 2 OF 2 • DEPLOYMENT
+            </p>
+          </div>
+
           <button
             onClick={() => setShowHelp(true)}
-            className="text-sm font-bold text-sky-600 border border-sky-300 bg-sky-50 px-5 py-2 rounded-full hover:bg-sky-100 hover:border-sky-400 transition-all"
+            className="hidden sm:flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-slate-200 text-blue-600 font-black text-xs tracking-widest shadow-sm hover:shadow-md transition"
           >
-            HELP
+            <FiHelpCircle />
+            GET HELP
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 sm:p-10 flex-1 overflow-y-auto">
-
-          {/* Business Name */}
-          <div className="mb-10">
-            <h2 className="text-2xl font-extrabold mb-1 text-gray-900">What's your business name?</h2>
-            <p className="text-gray-500 text-sm mb-4">This will be used to create your unique website URL.</p>
-            <input
-              type="text"
-              value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              placeholder="e.g. Sharma Kirana Store"
-              className="w-full py-4 px-6 bg-white border-2 border-gray-200 rounded-2xl text-xl font-bold text-gray-900 placeholder-gray-300 focus:border-sky-400 focus:ring-4 focus:ring-sky-400/10 focus:outline-none transition-all duration-300 shadow-sm"
-            />
-            {businessName.trim() && (
-              <div className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 font-bold text-sm">
-                🌐 https://{domainSlug}.gotech.com
+        <div className="flex-1 overflow-y-auto px-8 sm:px-12 py-10">
+          
+          {/* Identity */}
+          <section className="mb-12">
+            <div className="flex items-center gap-4 mb-5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 to-purple-100 text-blue-600 flex items-center justify-center font-black text-lg">
+                01
               </div>
-            )}
-          </div>
-
-          {/* Category Search */}
-          <div className="mb-6">
-            <h2 className="text-2xl font-extrabold mb-1 text-gray-900">Select your business category</h2>
-            <p className="text-gray-500 text-sm mb-4">Choose the one that best describes your business.</p>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-              <input
-                className="w-full py-3.5 pl-12 pr-5 bg-white border-2 border-gray-200 rounded-2xl text-gray-900 placeholder-gray-400 focus:border-sky-400 focus:ring-4 focus:ring-sky-400/10 focus:outline-none transition-all duration-300 shadow-sm"
-                placeholder="Search categories..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <h2 className="text-3xl font-black">Identity</h2>
             </div>
-          </div>
 
-          {/* Category Cards - KEY PROP FIXED */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {filtered.map((cat) => (
-              <div
-                key={cat.id}
-                onClick={() => setSelected(cat)}
-                className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 group ${
-                  selected?.id === cat.id
-                    ? "border-sky-500 bg-gradient-to-br from-sky-50 to-orange-50 shadow-md shadow-sky-100"
-                    : "border-gray-100 bg-white hover:border-sky-300 hover:shadow-sm"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl">{cat.emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className={`font-bold text-base leading-tight ${selected?.id === cat.id ? "text-sky-700" : "text-gray-800"}`}>{cat.title}</div>
-                    <div className="text-xs text-gray-500 mt-1.5 leading-relaxed">{cat.desc}</div>
-                  </div>
-                  {selected?.id === cat.id && (
-                    <div className="w-6 h-6 rounded-full bg-sky-500 flex items-center justify-center flex-shrink-0">
-                      <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                  )}
+            <p className="text-slate-500 font-semibold mb-7">
+              Enter your business name. Our AI will curate a premium brand identity for you.
+            </p>
+
+            <div className="max-w-4xl rounded-3xl bg-white border border-blue-100 shadow-xl shadow-blue-500/10 overflow-hidden focus-within:border-blue-400 transition">
+              <div className="flex items-center gap-4 px-6 py-5">
+                <div className="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl">
+                  🏢
                 </div>
+                <input
+                  type="text"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. Sharma Global Exports"
+                  className="w-full bg-transparent outline-none text-xl sm:text-2xl font-black text-slate-800 placeholder:text-slate-400"
+                />
               </div>
-            ))}
-            {filtered.length === 0 && (
-              <div className="col-span-2 text-center py-10 text-gray-400">
-                <span className="text-4xl mb-3 block">🔍</span>
-                No categories found for "{search}"
+
+              {businessName.trim() && (
+                <div className="border-t border-slate-100 px-6 py-4 flex items-center justify-between bg-blue-50/40">
+                  <p className="text-sm sm:text-base text-slate-600 font-semibold">
+                    Your website will be:{" "}
+                    <span className="text-blue-600 font-black">
+                      {domainSlug}.boostsite.com
+                    </span>
+                  </p>
+                  <div className="w-8 h-8 rounded-full border border-green-300 bg-green-50 text-green-600 flex items-center justify-center">
+                    <FiCheck />
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Category */}
+          <section>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-8">
+              <div>
+                <div className="flex items-center gap-4 mb-3">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-100 to-pink-100 text-purple-600 flex items-center justify-center font-black text-lg">
+                    02
+                  </div>
+                  <h2 className="text-3xl font-black">Category</h2>
+                </div>
+                <p className="text-slate-500 font-semibold">
+                  Choose the category that best describes your business.
+                </p>
               </div>
-            )}
-          </div>
+
+              <div className="relative w-full sm:w-72">
+                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search categories..."
+                  className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white border border-slate-200 outline-none focus:border-blue-400 shadow-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-6">
+              {filtered.map((cat) => {
+                const active = selected?.id === cat.id;
+
+                return (
+                  <div
+                    key={cat.id}
+                    onClick={() => setSelected(cat)}
+                    className={`relative p-6 rounded-3xl border cursor-pointer transition-all duration-300 ${
+                      active
+                        ? "bg-white border-blue-500 shadow-2xl shadow-blue-500/20 -translate-y-1"
+                        : "bg-white/80 border-slate-100 shadow-lg shadow-slate-200/50 hover:-translate-y-1 hover:shadow-xl hover:border-blue-200"
+                    }`}
+                  >
+                    <div className="flex gap-4">
+                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl ${
+                        active ? "bg-blue-50" : "bg-slate-50"
+                      }`}>
+                        {cat.emoji}
+                      </div>
+
+                      <div className="flex-1">
+                        <h3 className="font-black text-slate-950 mb-2 leading-tight">
+                          {cat.title}
+                        </h3>
+                        <p className="text-sm text-slate-500 font-semibold leading-relaxed">
+                          {cat.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className={`absolute top-6 right-6 w-8 h-8 rounded-full border flex items-center justify-center transition ${
+                      active
+                        ? "bg-blue-600 border-blue-600 text-white"
+                        : "bg-white border-slate-200 text-transparent"
+                    }`}>
+                      <FiCheck size={16} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
-        {/* Footer - Publish Button */}
-        <div className="p-6 sm:px-10 border-t border-gray-100 bg-white/60">
-          {/* Progress indicator */}
-          <div className="flex items-center gap-2 mb-4">
-            <div className={`w-3 h-3 rounded-full transition-colors ${businessName.trim() ? "bg-rose-500" : "bg-gray-200"}`}></div>
-            <span className="text-xs text-gray-400 font-medium">Business name</span>
-            <div className="flex-1 h-px bg-gray-200 mx-2"></div>
-            <div className={`w-3 h-3 rounded-full transition-colors ${selected ? "bg-rose-500" : "bg-gray-200"}`}></div>
-            <span className="text-xs text-gray-400 font-medium">Category</span>
+        {/* Footer */}
+        <div className="px-8 sm:px-12 py-7 border-t border-slate-100 bg-white/70 backdrop-blur-xl">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+            
+            <div className="w-full sm:w-auto">
+              <div className="flex items-center gap-4 mb-2">
+                <p className="text-xs font-black tracking-[0.25em] text-slate-500">
+                  CURRENT PROGRESS
+                </p>
+                <span className="text-blue-600 font-black text-sm">
+                  {businessName.trim() && selected ? "100%" : businessName.trim() || selected ? "66%" : "25%"}
+                </span>
+              </div>
+
+              <div className="w-full sm:w-72 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 transition-all duration-500 ${
+                    businessName.trim() && selected
+                      ? "w-full"
+                      : businessName.trim() || selected
+                      ? "w-2/3"
+                      : "w-1/4"
+                  }`}
+                />
+              </div>
+            </div>
+
+            <p className="hidden lg:block text-slate-500 font-bold">
+              Ready to deploy to the Edge Network?
+            </p>
+
+            <button
+              disabled={!selected || !businessName.trim()}
+              onClick={handlePublish}
+              className={`w-full sm:w-auto px-10 py-4 rounded-2xl font-black text-lg transition-all duration-300 flex items-center justify-center gap-3 ${
+                !selected || !businessName.trim()
+                  ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                  : "bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white shadow-2xl shadow-blue-500/25 hover:shadow-purple-500/40 hover:-translate-y-1"
+              }`}
+            >
+              {" "}
+              {!businessName.trim() && !selected
+                ? "Pending Details"
+                : !businessName.trim()
+                ? "Enter Name"
+                : !selected
+                ? "Select Category"
+                : "Publish & Deploy"}
+            </button>
           </div>
-          <button
-            disabled={!selected || !businessName.trim()}
-            onClick={handlePublish}
-            className="w-full py-4 rounded-2xl font-extrabold text-lg bg-gradient-to-r from-sky-500 to-orange-500 text-white shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_30px_rgba(245,158,11,0.5)] hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
-          >
-            {!businessName.trim() && !selected
-              ? "Fill in details above to continue"
-              : !businessName.trim()
-              ? "Enter a business name first"
-              : !selected
-              ? "Select a category first"
-              : "Create My Website"}
-          </button>
         </div>
       </div>
     </div>

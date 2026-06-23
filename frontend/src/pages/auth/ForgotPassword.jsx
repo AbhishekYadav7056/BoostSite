@@ -83,7 +83,7 @@ export default function ForgotPassword() {
         <div className="relative z-10 p-10 max-w-lg text-left backdrop-blur-md bg-white/40 rounded-3xl border border-white/50 shadow-2xl mx-12">
            <h2 className="text-3xl font-bold text-gray-900 mb-4 leading-snug">
             Securely recover your account with <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-orange-600">GoTech</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-orange-600">BoostSite</span>
           </h2>
           <p className="text-gray-700 text-base leading-relaxed font-medium">
             Your data's security is our top priority. Reset your password seamlessly and securely.

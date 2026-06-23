@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import Business from '../models/Business.js';
+import Settings from '../models/Settings.js';
 
 // Get Dashboard Statistics
 export const getDashboardStats = async (req, res) => {
@@ -43,9 +44,12 @@ export const getAllUsers = async (req, res) => {
             const userBusiness = businesses.find(b => b.userId.toString() === user._id.toString());
             if (userBusiness) {
                 userObj.businessData = {
+                    id: userBusiness._id,
                     businessName: userBusiness.businessName,
                     domainName: userBusiness.domainName,
-                    updatesCount: userBusiness.updates ? userBusiness.updates.length : 0
+                    updatesCount: userBusiness.updates ? userBusiness.updates.length : 0,
+                    isLive: userBusiness.isLive || false,
+                    status: userBusiness.status || 'draft'
                 };
             }
             return userObj;
@@ -108,6 +112,71 @@ export const adminCreateBusiness = async (req, res) => {
         res.status(201).json({ message: 'Business setup completed successfully', business });
     } catch (error) {
         console.error("Error setting up business for user:", error);
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// Toggle Business Live Status
+export const toggleBusinessLive = async (req, res) => {
+    try {
+        const { businessId } = req.params;
+        const business = await Business.findById(businessId);
+        if (!business) {
+            return res.status(404).json({ message: 'Business not found' });
+        }
+
+        business.isLive = !business.isLive;
+        business.status = business.isLive ? 'live' : 'draft';
+        await business.save();
+
+        res.status(200).json({ 
+            message: `Business status updated successfully to ${business.isLive ? 'Live' : 'Draft'}`, 
+            business 
+        });
+    } catch (error) {
+        console.error("Error toggling business live status:", error);
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// Get Global Settings
+export const getSettings = async (req, res) => {
+    try {
+        let settings = await Settings.findOne();
+        if (!settings) {
+            settings = await Settings.create({});
+        }
+        res.status(200).json(settings);
+    } catch (error) {
+        res.status(500).json({ message: 'Server Error', error: error.message });
+    }
+};
+
+// Update Global Settings
+export const updateSettings = async (req, res) => {
+    try {
+        const { upiId, bankName, accountNumber, ifscCode, supportEmail, supportPhone, razorpayKeyId } = req.body;
+        
+        let settings = await Settings.findOne();
+        if (!settings) {
+            settings = new Settings();
+        }
+
+        settings.upiId = upiId || settings.upiId;
+        settings.bankName = bankName || settings.bankName;
+        settings.accountNumber = accountNumber || settings.accountNumber;
+        settings.ifscCode = ifscCode || settings.ifscCode;
+        settings.supportEmail = supportEmail || settings.supportEmail;
+        settings.supportPhone = supportPhone || settings.supportPhone;
+        settings.razorpayKeyId = razorpayKeyId || settings.razorpayKeyId;
+
+        if (req.file) {
+            settings.qrCodeImage = `/uploads/paymentProofs/${req.file.filename}`;
+        }
+
+        await settings.save();
+        res.status(200).json({ message: 'Settings updated successfully', settings });
+    } catch (error) {
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
 };

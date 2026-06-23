@@ -10,7 +10,9 @@ const userSchema = new mongoose.Schema({
   onboardingCompleted: { type: Boolean, default: false },
   businessName: { type: String },
   category: { type: String },
-  domain: { type: String }
+  domain: { type: String },
+  plan: { type: String, default: 'free' },
+  paymentStatus: { type: String, default: 'free' }
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);
